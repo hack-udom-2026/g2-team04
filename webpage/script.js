@@ -1,42 +1,60 @@
-// JavaScript: สิ่งที่เกิดขึ้นตอนกด
 const input = document.getElementById("homework-input");
 const button = document.getElementById("add-button");
 const list = document.getElementById("homework-list");
 
-function makeItem(text) {
-  const item = document.createElement("li");
+function makeItem(item) {
+  const li = document.createElement("li");
   const title = document.createElement("span");
   const deleteButton = document.createElement("button");
 
-  title.textContent = text;
+  li.dataset.id = item.id;
+  title.textContent = item.title;
   deleteButton.textContent = "ลบ";
   deleteButton.className = "delete";
-  item.append(title, deleteButton);
-  return item;
+  li.append(title, deleteButton);
+  return li;
 }
 
-document.querySelectorAll("#homework-list li").forEach((li) => {
-  li.replaceChildren(...makeItem(li.textContent).childNodes);
-});
+function loadItems() {
+  return fetch("/api/items")
+    .then((res) => res.json())
+    .then((items) => {
+      list.replaceChildren();
+      items.forEach((item) => list.appendChild(makeItem(item)));
+    });
+}
 
 button.addEventListener("click", () => {
-  const text = input.value.trim();
-  if (text === "") return;
+  const title = input.value.trim();
+  if (title === "") return;
 
-  list.appendChild(makeItem(text));
+  fetch("/api/items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title })
+  }).then(loadItems);
   input.value = "";
 });
 
 list.addEventListener("click", (event) => {
+  const li = event.target.closest("li");
+  if (!li) return;
+
   if (event.target.classList.contains("delete")) {
-    event.target.parentElement.remove();
+    fetch(`/api/items/${li.dataset.id}`, { method: "DELETE" }).then(loadItems);
     return;
   }
 
   if (event.target.tagName !== "SPAN") return;
 
   const newTitle = prompt("แก้ชื่อการบ้าน", event.target.textContent);
-  if (newTitle !== null && newTitle.trim() !== "") {
-    event.target.textContent = newTitle.trim();
-  }
+  if (newTitle === null || newTitle.trim() === "") return;
+
+  fetch(`/api/items/${li.dataset.id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: newTitle.trim() })
+  }).then(loadItems);
 });
+
+loadItems();
