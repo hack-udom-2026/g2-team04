@@ -1,52 +1,150 @@
-/* CSS: หน้าตา สี ขนาด ตำแหน่ง */
 body {
-  font-family: system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   min-height: 100vh;
   margin: 0;
+  background: #fafafa;
+  color: #262626;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.topbar {
+  width: 100%;
+  background: #ffffff;
+  border-bottom: 1px solid #dbdbdb;
+  padding: 14px 20px;
+  box-sizing: border-box;
+  display: flex;
   justify-content: center;
 }
 
+h1 {
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-size: 28px;
+  font-weight: 400;
+  font-style: italic;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+h1::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  box-shadow: inset 0 0 0 4px #ffffff, inset 0 0 0 7px #262626;
+}
+
 .box {
-  border: 3px solid #ff69b4;
-  border-radius: 12px;
-  padding: 24px;
+  width: min(470px, calc(100% - 32px));
+  margin: 24px 0;
+  background: #ffffff;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  padding: 16px;
+  box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 12px;
 }
 
+.add-row {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #efefef;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: #262626;
+  outline: none;
+}
+
+input::placeholder {
+  color: #8e8e8e;
+}
+
+input:focus {
+  background: #ffffff;
+  border-color: #dbdbdb;
+}
+
 button {
-  background-color: #2196f3;
-  color: white;
-  border: none;
-  padding: 8px 16px;
+  font: inherit;
   cursor: pointer;
 }
 
-.flowers {
+#add-button {
+  background: #0095f6;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#add-button:hover {
+  background: #1877f2;
+}
+
+#homework-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  gap: 50px;
-  padding: 20px;
+  flex-direction: column;
 }
 
-.flower {
-  --petal: #ff69b4;
-  width: 18px;
-  height: 18px;
+#homework-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-top: 1px solid #efefef;
+}
+
+#homework-list li::before {
+  content: "";
+  width: 30px;
+  height: 30px;
+  flex: none;
   border-radius: 50%;
-  background: var(--petal);
-  box-shadow:
-    20px 0 0 var(--petal),
-    -20px 0 0 var(--petal),
-    0 20px 0 var(--petal),
-    0 -20px 0 var(--petal),
-    inset 0 0 0 5px #ffd700;
+  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  box-shadow: inset 0 0 0 3px #ffffff, inset 0 0 0 6px #efefef;
 }
 
-.yellow { --petal: #ffb74d; }
-.purple { --petal: #ba68c8; }
-.red { --petal: #ef5350; }
+#homework-list li span {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.delete {
+  background: transparent;
+  color: #0095f6;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.delete:hover {
+  color: #ed4956;
+  background: #fff0f1;
+}

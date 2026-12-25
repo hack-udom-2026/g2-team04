@@ -6,44 +6,58 @@ import { env } from "cloudflare:workers";
 const app = express();
 app.use(express.json());
 
-const items = [
-  { id: 1, title: "อ่านบทความประวัติศาสตร์ บทที่ 2" },
-  { id: 2, title: "ทำรายงานสังคมศึกษา 2 หน้า" },
-  { id: 3, title: "ฝึกเขียนภาษาอังกฤษ 10 ประโยค" }
-];
+let tableReady = false;
+async function ensureTable() {
+  if (tableReady) return;
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0
+  )`).run();
+  tableReady = true;
+}
 
-let nextId = items.length + 1;
+app.get("/api/items", async (req, res) => {
+  await ensureTable();
+  const { results } = await env.DB.prepare("SELECT * FROM items ORDER BY id").all();
+  res.json(results);
+});
 
-app.get("/api/items", (req, res) => res.json(items));
-
-app.post("/api/items", (req, res) => {
+app.post("/api/items", async (req, res) => {
+  await ensureTable();
   const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
   if (title === "") return res.status(400).json({ error: "title is required" });
 
-  const item = { id: nextId++, title };
-  items.push(item);
+  const item = await env.DB.prepare("INSERT INTO items (title) VALUES (?) RETURNING *")
+    .bind(title)
+    .first();
   res.status(201).json(item);
 });
 
-app.put("/api/items/:id", (req, res) => {
-  const item = items.find((item) => item.id === Number(req.params.id));
-  if (!item) return res.status(404).json({ error: "not found" });
+app.put("/api/items/:id", async (req, res) => {
+  await ensureTable();
+  const id = Number(req.params.id);
+  const current = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(id).first();
+  if (!current) return res.status(404).json({ error: "not found" });
 
-  if (req.body?.title !== undefined) {
-    const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
-    if (title === "") return res.status(400).json({ error: "title is required" });
-    item.title = title;
-  }
-  if (req.body?.done !== undefined) item.done = req.body.done;
+  const title = req.body?.title !== undefined
+    ? (typeof req.body.title === "string" ? req.body.title.trim() : "")
+    : current.title;
+  if (title === "") return res.status(400).json({ error: "title is required" });
 
+  const done = req.body?.done !== undefined ? (req.body.done ? 1 : 0) : current.done;
+  const item = await env.DB.prepare("UPDATE items SET title = ?, done = ? WHERE id = ? RETURNING *")
+    .bind(title, done, id)
+    .first();
   res.json(item);
 });
 
-app.delete("/api/items/:id", (req, res) => {
-  const index = items.findIndex((item) => item.id === Number(req.params.id));
-  if (index === -1) return res.status(404).json({ error: "not found" });
+app.delete("/api/items/:id", async (req, res) => {
+  await ensureTable();
+  const id = Number(req.params.id);
+  const result = await env.DB.prepare("DELETE FROM items WHERE id = ?").bind(id).run();
+  if (result.meta.changes === 0) return res.status(404).json({ error: "not found" });
 
-  items.splice(index, 1);
   res.status(204).end();
 });
 
